@@ -86,3 +86,13 @@ def test_random_state_reproducible():
     a.fit(X)
     b.fit(X)
     assert np.array_equal(a.centers, b.centers)
+
+
+def test_t_when_samples_coincide_with_a_center():
+    """Test if t is shared by the samples lying exactly on a center"""
+    repeated = np.repeat(CENTERS, 5, axis=0)
+    fpcm = FPCM(n_clusters=3, random_state=42, init="k-means++")
+    fpcm.fit(repeated)
+    on_center = (repeated[:, None, :] == fpcm.centers).all(axis=2)
+    assert on_center.sum(axis=0).tolist() == [5, 5, 5]
+    assert np.allclose(fpcm.t, on_center / 5)

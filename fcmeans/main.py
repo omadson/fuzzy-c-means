@@ -304,4 +304,6 @@ class FCM(BaseModel):
     @property
     def partition_entropy_coefficient(self):
         self._require_trained()
-        return -np.sum(np.mean(self.u * np.log2(self.u), axis=0))
+        # 0 * log2(0) counts as 0
+        log_u = np.log2(self.u, out=np.zeros_like(self.u), where=self.u > 0)
+        return -np.sum(np.mean(self.u * log_u, axis=0))
