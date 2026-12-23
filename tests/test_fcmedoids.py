@@ -126,3 +126,13 @@ def test_euclidean_closed_form_matches_pairwise_search():
     pairwise.fit(X)
     assert np.array_equal(closed.medoid_indices, pairwise.medoid_indices)
     assert np.allclose(closed.u, pairwise.u)
+
+
+def test_partition_entropy_with_zero_memberships():
+    """Test if the zeros in the rows of the medoids count as zero entropy"""
+    fcmd = FCMedoids(n_clusters=3, random_state=42)
+    fcmd.fit(X)
+    assert (fcmd.u == 0).any()
+    positive = fcmd.u[fcmd.u > 0]
+    expected = -np.sum(positive * np.log2(positive)) / len(X)
+    assert np.isclose(fcmd.partition_entropy_coefficient, expected)

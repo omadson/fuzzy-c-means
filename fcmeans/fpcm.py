@@ -52,5 +52,4 @@ class FPCM(FCM):
         """Update `u` and `t` from the current centers."""
         super()._update_u(X)
         d = FCM._dist(X, self._centers, self.distance, self.distance_params)
-        w = d ** (-2 / (self.eta - 1))
-        self.t = w / w.sum(axis=0, keepdims=True)
+        self.t = FCM._memberships(d.T, self.eta).T
